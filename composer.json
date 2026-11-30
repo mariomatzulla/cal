@@ -33,7 +33,7 @@
 		"phpunit/phpcov": "^13.2",
 		"ssch/typo3-rector": "^3.0",
 		"typo3/cms-scheduler": "^14.0",
-		"typo3/coding-standards": "^0.8",
+		"typo3/coding-standards": "^0.9",
 		"typo3/testing-framework": "^9.0"
 	},
 	"autoload": {
