@@ -49,7 +49,7 @@ final class CalDavMiddlewareTest extends FunctionalTestCase
 
     private function handler(): RequestHandlerInterface
     {
-        return new class () implements RequestHandlerInterface {
+        return new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return new Response('php://temp', 204);

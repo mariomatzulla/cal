@@ -247,9 +247,9 @@ final class IcsGeneratorTest extends UnitTestCase
     public function generateUpdatesAllEventsWithoutIcalendarData(): void
     {
         $eventRepository = $this->createMock(EventRepository::class);
-        $eventRepository->expects(self::exactly(3))->method('check')->willReturnOnConsecutiveCalls([self::event(), self::event()], [], [self::event()]);
-        $eventRepository->expects(self::exactly(2))->method('updateWithCaldavData');
-        $eventRepository->expects(self::exactly(2))->method('findIcsMetaData')->willReturn($this->meta);
+        $eventRepository->expects($this->exactly(3))->method('check')->willReturnOnConsecutiveCalls([self::event(), self::event()], [], [self::event()]);
+        $eventRepository->expects($this->exactly(2))->method('updateWithCaldavData');
+        $eventRepository->expects($this->exactly(2))->method('findIcsMetaData')->willReturn($this->meta);
         $generator = $this->createGenerator($eventRepository);
         $generator->generate(self::createStub(ServerRequestInterface::class));
         self::assertSame([], $generator->check());

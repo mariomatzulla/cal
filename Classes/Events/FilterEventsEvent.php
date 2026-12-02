@@ -9,12 +9,12 @@ final class FilterEventsEvent
     /**
      * @var array
      */
-    protected $events;
+    private $events;
 
     /**
      * @var array
      */
-    protected $settings;
+    private $settings;
 
     public function __construct(array $events, array $settings)
     {

@@ -43,7 +43,7 @@ final class LocationServiceTest extends UnitTestCase
     {
         $location = new Location();
         $repository = $this->createMock(LocationRepository::class);
-        $repository->expects(self::exactly(2))->method('findLocation')->with(5, [7])->willReturnOnConsecutiveCalls($this->queryResult([$location]), $this->queryResult([]));
+        $repository->expects($this->exactly(2))->method('findLocation')->with(5, [7])->willReturnOnConsecutiveCalls($this->queryResult([$location]), $this->queryResult([]));
         $service = new LocationService($repository);
 
         $event = new GetLocationEvent('tx_cal_location', 5, [7]);
@@ -67,7 +67,7 @@ final class LocationServiceTest extends UnitTestCase
     {
         $organizer = new Organizer();
         $repository = $this->createMock(OrganizerRepository::class);
-        $repository->expects(self::exactly(2))->method('findOrganizer')->with(6, [])->willReturnOnConsecutiveCalls($this->queryResult([$organizer]), $this->queryResult([]));
+        $repository->expects($this->exactly(2))->method('findOrganizer')->with(6, [])->willReturnOnConsecutiveCalls($this->queryResult([$organizer]), $this->queryResult([]));
         $service = new OrganizerService($repository);
 
         $event = new GetOrganizerEvent('tx_cal_organizer', 6);

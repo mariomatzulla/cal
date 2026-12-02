@@ -27,7 +27,7 @@ final class ContentControllerTest extends UnitTestCase
 {
     private static function controller(array $settings): object
     {
-        $controller = new class () extends ContentController {
+        $controller = new class extends ContentController {
             public function call(string $method, mixed ...$arguments): mixed
             {
                 return $this->$method(...$arguments);

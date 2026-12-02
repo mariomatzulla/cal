@@ -108,7 +108,7 @@ final class CalculateDateTimeTest extends UnitTestCase
     #[Test]
     public function calculateQuarterOfAnInvalidMonthIsZero(): void
     {
-        $date = new class () extends CalendarDateTime {
+        $date = new class extends CalendarDateTime {
             public function getMonth(): int
             {
                 return 13;

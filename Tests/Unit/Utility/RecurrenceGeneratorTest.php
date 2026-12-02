@@ -387,10 +387,10 @@ final class RecurrenceGeneratorTest extends UnitTestCase
     public function cleanIndexTable(): void
     {
         $eventRepository = $this->createMock(EventRepository::class);
-        $eventRepository->expects(self::once())->method('findUidsForEventsWithPage')->with(5)->willReturn([1, 2]);
-        $eventRepository->expects(self::once())->method('findUidsForCalendar')->with(3)->willReturn([4]);
+        $eventRepository->expects($this->once())->method('findUidsForEventsWithPage')->with(5)->willReturn([1, 2]);
+        $eventRepository->expects($this->once())->method('findUidsForCalendar')->with(3)->willReturn([4]);
         $indexRepository = $this->createMock(IndexRepository::class);
-        $indexRepository->expects(self::exactly(3))->method('deleteByEventUidsAndTablename')->willReturnCallback(function (array $uids, string $table): void {
+        $indexRepository->expects($this->exactly(3))->method('deleteByEventUidsAndTablename')->willReturnCallback(function (array $uids, string $table): void {
             $this->entries[] = implode(',', $uids) . ':' . $table;
         });
         $generator = $this->createGenerator($eventRepository, $indexRepository);
@@ -404,8 +404,8 @@ final class RecurrenceGeneratorTest extends UnitTestCase
     public function countRecurringEvents(): void
     {
         $eventRepository = $this->createMock(EventRepository::class);
-        $eventRepository->expects(self::once())->method('countWithPage')->with(5)->willReturn(3);
-        $eventRepository->expects(self::once())->method('countAll')->willReturn(10);
+        $eventRepository->expects($this->once())->method('countWithPage')->with(5)->willReturn(3);
+        $eventRepository->expects($this->once())->method('countAll')->willReturn(10);
         $generator = $this->createGenerator($eventRepository);
         self::assertSame(3, $generator->countRecurringEvents(5));
         self::assertSame(10, $generator->countRecurringEvents());
@@ -417,7 +417,7 @@ final class RecurrenceGeneratorTest extends UnitTestCase
         $first = self::createEvent('2026-11-02 10:00', '2026-11-02 11:00', ['freq' => 'day', 'cnt' => 2, 'title' => 'First']);
         $second = self::createEvent('2026-11-02 10:00', '2026-11-02 11:00', ['freq' => 'day', 'cnt' => 3, 'title' => 'Second']);
         $eventRepository = $this->createMock(EventRepository::class);
-        $eventRepository->expects(self::once())->method('findRecurringEvents')->with(5)->willReturn([$first, $second]);
+        $eventRepository->expects($this->once())->method('findRecurringEvents')->with(5)->willReturn([$first, $second]);
         self::assertSame(['First', 'Second'], $this->createGenerator($eventRepository)->generateIndex(5));
         self::assertCount(5, $this->entries);
     }
@@ -426,15 +426,15 @@ final class RecurrenceGeneratorTest extends UnitTestCase
     public function generateIndexForEventUid(): void
     {
         $eventRepository = $this->createMock(EventRepository::class);
-        $eventRepository->expects(self::exactly(3))->method('findByUid')->willReturnOnConsecutiveCalls(
+        $eventRepository->expects($this->exactly(3))->method('findByUid')->willReturnOnConsecutiveCalls(
             self::createEvent('2026-11-02 10:00', '2026-11-02 11:00', ['freq' => 'day', 'cnt' => 2]),
             null,
             // events without recurrence have no index
             self::createEvent('2026-11-02 10:00', '2026-11-02 11:00'),
         );
         $indexRepository = $this->createMock(IndexRepository::class);
-        $indexRepository->expects(self::exactly(3))->method('deleteByEventUidsAndTablename')->with([7], 'tx_cal_event');
-        $indexRepository->expects(self::exactly(2))->method('add');
+        $indexRepository->expects($this->exactly(3))->method('deleteByEventUidsAndTablename')->with([7], 'tx_cal_event');
+        $indexRepository->expects($this->exactly(2))->method('add');
         $generator = $this->createGenerator($eventRepository, $indexRepository);
         $generator->generateIndexForEventUid(7);
         $generator->generateIndexForEventUid(7);
@@ -445,8 +445,8 @@ final class RecurrenceGeneratorTest extends UnitTestCase
     public function generateIndexForCalendarUid(): void
     {
         $eventRepository = $this->createMock(EventRepository::class);
-        $eventRepository->expects(self::once())->method('findUidsForCalendar')->with(3)->willReturn([7]);
-        $eventRepository->expects(self::once())->method('findAllForCalendar')->with(3)->willReturn([
+        $eventRepository->expects($this->once())->method('findUidsForCalendar')->with(3)->willReturn([7]);
+        $eventRepository->expects($this->once())->method('findAllForCalendar')->with(3)->willReturn([
             self::createEvent('2026-11-02 10:00', '2026-11-02 11:00', ['freq' => 'day', 'cnt' => 3]),
             self::createEvent('2026-11-02 10:00', '2026-11-02 11:00'),
         ]);

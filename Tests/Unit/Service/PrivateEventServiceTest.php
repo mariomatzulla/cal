@@ -61,7 +61,7 @@ final class PrivateEventServiceTest extends UnitTestCase
         $context = self::createStub(Context::class);
         $context->method('getPropertyFromAspect')->willReturnCallback(static fn(string $aspect, string $property): mixed => $property === 'id' ? $userId : [0, 2, -1, 3]);
         $repository = $this->createMock(CalendarOwnerRelationRepository::class);
-        $repository->expects($userId > 0 ? self::once() : self::never())->method('findCalendarListForFeUser')->with($userId, [2, 3])->willReturn($ownCalendars);
+        $repository->expects($userId > 0 ? $this->once() : $this->never())->method('findCalendarListForFeUser')->with($userId, [2, 3])->willReturn($ownCalendars);
         $userRepository = self::createStub(FrontendUserRepository::class);
         $userRepository->method('findByUid')->willReturn($userId === 6 ? null : ['tx_cal_calendar' => 'tx_cal_domain_model_calendar_2, 7,x']);
         return new PrivateEventService($context, $repository, $userRepository);

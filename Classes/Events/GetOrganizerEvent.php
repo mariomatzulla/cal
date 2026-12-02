@@ -11,17 +11,17 @@ final class GetOrganizerEvent implements StoppableEventInterface
     /**
      * @var string
      */
-    protected $type;
+    private $type;
 
     /**
      * @var int
      */
-    protected $uid;
+    private $uid;
 
     /**
      * @var \MarioMatzulla\Cal\Model\OrganizerInterface
      */
-    protected $organizer;
+    private $organizer;
 
     /**
      * @var bool
@@ -57,7 +57,7 @@ final class GetOrganizerEvent implements StoppableEventInterface
     /**
      * @param array<int> $storagePageIds only records stored in these pages (empty: no limitation)
      */
-    public function __construct(string $type, int $uid, protected array $storagePageIds = [])
+    public function __construct(string $type, int $uid, private array $storagePageIds = [])
     {
         $this->type = $type;
         $this->uid = $uid;

@@ -31,6 +31,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 #[CoversClass(IcsBuilder::class)]
 final class IcsBuilderTest extends UnitTestCase
 {
+    private const RESOURCES = ['description' => '', 'attachments' => [], 'images' => []];
     private string $timezone = '';
 
     protected function setUp(): void
@@ -77,8 +78,6 @@ final class IcsBuilderTest extends UnitTestCase
         $event->setEndTime(new \DateTime('11:30'));
         return $event;
     }
-
-    private const RESOURCES = ['description' => '', 'attachments' => [], 'images' => []];
 
     #[Test]
     public function completeEvent(): void

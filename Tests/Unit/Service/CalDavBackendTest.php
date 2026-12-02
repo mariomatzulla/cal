@@ -37,6 +37,11 @@ final class CalDavBackendTest extends UnitTestCase
 {
     private const ICS = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:abc\r\nSUMMARY:Meeting\r\nDTSTART:20261125T090000Z\r\nDTEND:20261125T100000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
+    private const CALENDARS = [
+        1 => ['uid' => 1, 'pid' => 5, 'title' => 'Club', 'tstamp' => 100, 'type' => 0, 'timezone' => 'Europe/Berlin'],
+        2 => ['uid' => 2, 'pid' => 5, 'title' => 'Holidays', 'tstamp' => 200, 'type' => 1, 'timezone' => ''],
+    ];
+
     /**
      * @var list<string>
      */
@@ -92,11 +97,6 @@ final class CalDavBackendTest extends UnitTestCase
 
         return new CalDavBackend($eventRepository, $calendarRepository, $userRepository, new SlugService(self::createStub(ConnectionPool::class)), $recurrenceWriter, $pageCacheService, $indexRepository, $propertyWriter);
     }
-
-    private const CALENDARS = [
-        1 => ['uid' => 1, 'pid' => 5, 'title' => 'Club', 'tstamp' => 100, 'type' => 0, 'timezone' => 'Europe/Berlin'],
-        2 => ['uid' => 2, 'pid' => 5, 'title' => 'Holidays', 'tstamp' => 200, 'type' => 1, 'timezone' => ''],
-    ];
 
     private static function record(string $icsUid, string $data = self::ICS): array
     {

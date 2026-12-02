@@ -12,27 +12,27 @@ final class GetEventEvent implements StoppableEventInterface
     /**
      * @var string
      */
-    protected $type;
+    private $type;
 
     /**
      * @var int
      */
-    protected $uid;
+    private $uid;
 
     /**
      * @var CalendarDateTime
      */
-    protected $date;
+    private $date;
 
     /**
      * @var \MarioMatzulla\Cal\Domain\Model\Event
      */
-    protected $event;
+    private $event;
 
     /**
      * @var array
      */
-    protected $calendarIds;
+    private $calendarIds;
 
     /**
      * @var bool
@@ -102,7 +102,7 @@ final class GetEventEvent implements StoppableEventInterface
      * @param array<int> $excludedCalendarIds never events of these calendars
      * @param array<int> $storagePageIds only events stored in these pages (empty: no limitation)
      */
-    public function __construct(string $type, int $uid, CalendarDateTime $date, array $calendarIds, protected array $excludedCalendarIds = [], protected array $storagePageIds = [])
+    public function __construct(string $type, int $uid, CalendarDateTime $date, array $calendarIds, private array $excludedCalendarIds = [], private array $storagePageIds = [])
     {
         $this->type = $type;
         $this->uid = $uid;

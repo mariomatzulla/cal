@@ -24,6 +24,9 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 #[CoversClass(RecurrenceValidator::class)]
 final class RecurrenceValidatorTest extends UnitTestCase
 {
+    private const ALL_MONTHS = '1,2,3,4,5,6,7,8,9,10,11,12';
+    private const ALL_DAYS = '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31';
+    private const ALL_WEEKDAYS = 'SU,MO,TU,WE,TH,FR,SA';
     /**
      * @param array<string, mixed> $rule
      */
@@ -46,10 +49,6 @@ final class RecurrenceValidatorTest extends UnitTestCase
     {
         return [(string)$event->getFreq(), (string)$event->getBymonth(), (string)$event->getBymonthday(), (string)$event->getByday(), $event->getIntrval(), $event->getCnt()];
     }
-
-    private const ALL_MONTHS = '1,2,3,4,5,6,7,8,9,10,11,12';
-    private const ALL_DAYS = '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31';
-    private const ALL_WEEKDAYS = 'SU,MO,TU,WE,TH,FR,SA';
 
     public static function invalidFrequencyDataProvider(): array
     {

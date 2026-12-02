@@ -9,22 +9,22 @@ final class SearchEventsEvent
     /**
      * @var \DateTime
      */
-    protected $start;
+    private $start;
 
     /**
      * @var \DateTime
      */
-    protected $end;
+    private $end;
 
     /**
      * @var array
      */
-    protected $events;
+    private $events;
 
     /**
      * @var array
      */
-    protected $calendarIds;
+    private $calendarIds;
 
     /**
      * @return array<\MarioMatzulla\Cal\Domain\Model\Event>
@@ -47,7 +47,7 @@ final class SearchEventsEvent
      * @param array<int> $excludedCalendarIds never events of these calendars
      * @param array<int> $storagePageIds only events stored in these pages (empty: no limitation)
      */
-    public function __construct(\DateTime $start, \DateTime $end, array $calendarIds, protected array $excludedCalendarIds = [], protected array $storagePageIds = [])
+    public function __construct(\DateTime $start, \DateTime $end, array $calendarIds, private array $excludedCalendarIds = [], private array $storagePageIds = [])
     {
         $this->start = $start;
         $this->end = $end;

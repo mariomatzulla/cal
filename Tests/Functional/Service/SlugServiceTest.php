@@ -23,9 +23,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(SlugService::class)]
 final class SlugServiceTest extends FunctionalTestCase
 {
-    protected array $testExtensionsToLoad = ['mariomatzulla/cal'];
-
     private const TABLE = 'tx_cal_domain_model_event';
+    protected array $testExtensionsToLoad = ['mariomatzulla/cal'];
 
     protected function setUp(): void
     {

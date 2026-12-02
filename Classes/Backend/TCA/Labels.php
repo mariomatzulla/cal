@@ -35,6 +35,8 @@ class Labels
      */
     private static array $eventLabels = [];
 
+    private ?bool $showTimes = null;
+
     public function getEventRecordLabel(array &$params): void
     {
         $table = $params['table'] ?? '';
@@ -115,8 +117,6 @@ class Labels
         }
         return true;
     }
-
-    private ?bool $showTimes = null;
 
     private function showTimes(): bool
     {

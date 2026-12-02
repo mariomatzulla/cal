@@ -24,27 +24,27 @@ final class EventService
     /**
      * @var \MarioMatzulla\Cal\Domain\Repository\EventRepository
      */
-    protected $eventRepository;
+    private $eventRepository;
 
     /**
      * @var \MarioMatzulla\Cal\Domain\Repository\CalendarRepository
      */
-    protected $calendarRepository;
+    private $calendarRepository;
 
     /**
      * @var \MarioMatzulla\Cal\Domain\Repository\CalendarOwnerRelationRepository
      */
-    protected $calendarOwnerRelationRepository;
+    private $calendarOwnerRelationRepository;
 
     /**
      * @var \MarioMatzulla\Cal\Domain\Repository\IndexRepository
      */
-    protected $indexRepository;
+    private $indexRepository;
 
     /**
      * @var \MarioMatzulla\Cal\Domain\Repository\EventDeviationRepository
      */
-    protected $eventDeviationRepository;
+    private $eventDeviationRepository;
 
     public function __construct(
         private readonly Context $context,
@@ -61,7 +61,7 @@ final class EventService
         $this->eventDeviationRepository = $eventDeviationRepository;
     }
 
-    public function __invoke(SearchEventsEvent | GetEventEvent $event): void
+    public function __invoke(SearchEventsEvent|GetEventEvent $event): void
     {
         if ($event instanceof SearchEventsEvent) {
             $this->searchEvents($event);
@@ -75,7 +75,7 @@ final class EventService
      * @param array<int> $excludedCalendarIds
      * @return array<int>
      */
-    protected function getAllowedCalendarIds(array $calendarLimitationList, array $excludedCalendarIds = []): array
+    private function getAllowedCalendarIds(array $calendarLimitationList, array $excludedCalendarIds = []): array
     {
 
         // which calendars to show?
@@ -102,7 +102,7 @@ final class EventService
     /**
      * Calendars owned by the logged in frontend user or one of the groups
      */
-    protected function getPrivateCalendarList(): array
+    private function getPrivateCalendarList(): array
     {
         $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id', 0);
         if ($userId <= 0) {
@@ -115,7 +115,7 @@ final class EventService
     /**
      * @return array<int>
      */
-    protected function getPublicCalendarIds(): array
+    private function getPublicCalendarIds(): array
     {
         $publicCalendarList = $this->calendarRepository->findPublicCalendarList();
         $publicCalendarListIds = [ ];
@@ -125,7 +125,7 @@ final class EventService
         return $publicCalendarListIds;
     }
 
-    protected function searchEvents(SearchEventsEvent $event): void
+    private function searchEvents(SearchEventsEvent $event): void
     {
         $calendarIds = $this->getAllowedCalendarIds($event->getCalendarIds(), $event->getExcludedCalendarIds());
         if ($calendarIds === []) {
@@ -170,7 +170,7 @@ final class EventService
         return $this->indexRepository->findEventUids($event->getStart(), $event->getEnd());
     }
 
-    protected function getEvent(GetEventEvent $event): void
+    private function getEvent(GetEventEvent $event): void
     {
         if ($event->getType() == 'tx_cal_event') {
             $calendarIds = $this->getAllowedCalendarIds($event->getCalendarIds(), $event->getExcludedCalendarIds());

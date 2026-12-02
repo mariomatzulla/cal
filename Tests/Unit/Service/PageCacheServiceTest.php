@@ -45,7 +45,7 @@ final class PageCacheServiceTest extends UnitTestCase
     public function flushRemovesThePagesWithCalendarPlugins(): void
     {
         $cacheManager = $this->createMock(CacheManager::class);
-        $cacheManager->expects(self::once())->method('flushCachesInGroupByTags')->with('pages', ['tx_cal_domain_model_event']);
+        $cacheManager->expects($this->once())->method('flushCachesInGroupByTags')->with('pages', ['tx_cal_domain_model_event']);
         (new PageCacheService($cacheManager))->flush();
     }
 }
