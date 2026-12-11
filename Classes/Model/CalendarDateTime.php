@@ -42,18 +42,16 @@ class CalendarDateTime extends \DateTime
     }
 
     /**
-     * {@inheritdoc}
-     * @see \DateTime::format()
-     * @return string
+     * Formats the date with an ICU pattern (e.g. "EEEE, d. MMMM yyyy"), localized for the given locale.
+     *
+     * format() is the unchanged PHP method of \DateTime, so templates and code can rely on
+     * PHP format characters ("Y-m-d", "j", "D" …) for every value.
      */
-    public function format(string $string, string $locale = 'en_US'): string
+    public function formatPattern(string $pattern, string $locale = 'en_US'): string
     {
-        if ($string == 't' || $string == 'Y' || $string == 'm' || $string == 'd' || $string == 'H' || $string == 'i' || $string == 's' || $string == 'U' || $string == 'W' || $string == 'w' || $string == 'Ymd' || $string == 'Hi' || $string == 'His' || $string == 'YmdHis') {
-            return parent::format($string);
-        }
-        $formatter = datefmt_create($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $this->getTimezone(), \IntlDateFormatter::GREGORIAN, $string);
+        $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $this->getTimezone(), \IntlDateFormatter::GREGORIAN, $pattern);
 
-        return $formatter->format($this);
+        return (string)$formatter->format($this);
     }
 
     /**

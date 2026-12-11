@@ -88,11 +88,20 @@ final class CalendarDateTimeTest extends UnitTestCase
     }
 
     #[Test]
-    public function formatUsesIcuPatternsForOtherFormats(): void
+    public function formatUsesPhpFormatsForCompositeFormats(): void
+    {
+        $date = CalendarDateTime::generateByYmdHis('20260112093005');
+        self::assertSame('2026-01-12', $date->format('Y-m-d'));
+        self::assertSame('2026-01-12T09:30', $date->format('Y-m-d\\TH:i'));
+        self::assertSame('12.1.2026 Mon', $date->format('j.n.Y D'));
+    }
+
+    #[Test]
+    public function formatPatternUsesIcuPatterns(): void
     {
         $date = CalendarDateTime::generateByYmdHis('20261125153012');
-        self::assertSame('Wednesday, 25. November 2026', $date->format('EEEE, dd. MMMM yyyy'));
-        self::assertSame('Mittwoch', $date->format('EEEE', 'de_DE'));
+        self::assertSame('Wednesday, 25. November 2026', $date->formatPattern('EEEE, dd. MMMM yyyy'));
+        self::assertSame('Mittwoch', $date->formatPattern('EEEE', 'de_DE'));
     }
 
     #[Test]

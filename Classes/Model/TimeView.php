@@ -90,7 +90,7 @@ abstract class TimeView
      */
     public function getWeekdayString(CalendarDateTime $dateTime): string
     {
-        return mb_substr($dateTime->format($this->getWeekDayFormat()), 0, $this->getWeekDayLength(), 'UTF-8');
+        return mb_substr($dateTime->formatPattern($this->getWeekDayFormat()), 0, $this->getWeekDayLength(), 'UTF-8');
     }
 
     abstract public function hasEvents();

@@ -68,6 +68,10 @@ Breaking changes
     (iCalendar `STATUS` and `CLASS`): run "Analyze Database Structure". The partial
     `Event/Link.html` renders the note of the new partial `Event/Status.html`
     and no link for private events: update own copies of the partial.
+*   `CalendarDateTime::format()` is the unchanged PHP method of `\DateTime`
+    (before, formats other than a few single characters were treated as ICU
+    patterns, e.g. `Y-m-d` gave `2026-0-12`). Use the new method
+    `formatPattern($pattern, $locale)` for ICU patterns.
 
 Features
 ========
@@ -128,6 +132,9 @@ Features
 Bugfixes
 ========
 
+*   Dates of events are formatted correctly with PHP formats such as `Y-m-d`
+    (`datetime` attributes of the list and event view, grouping of the events
+    by day in the year view).
 *   Recurring events follow RFC 5545: yearly rules with `BYMONTH`,
     `BYMONTHDAY` (also negative values), `BYDAY` with ordinal and `INTERVAL`.
 *   A start not matching the recurrence rule is an additional date, `COUNT`
