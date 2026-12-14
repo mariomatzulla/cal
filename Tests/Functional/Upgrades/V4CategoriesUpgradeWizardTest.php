@@ -14,6 +14,7 @@ namespace MarioMatzulla\Cal\Tests\Functional\Upgrades;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  */
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use MarioMatzulla\Cal\Upgrades\Legacy\LegacySchema;
 use MarioMatzulla\Cal\Upgrades\V4CategoriesUpgradeWizard;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -164,5 +165,29 @@ final class V4CategoriesUpgradeWizardTest extends FunctionalTestCase
         $uid = $this->get(Registry::class)->get('tx_cal', 'v4CategoryMapping')[7];
         self::assertSame(['Concerts', 0, ''], [$this->row('sys_category', $uid)['title'], (int)$this->row('sys_category', $uid)['parent'], $this->row('sys_category', $uid)['tx_cal_color']]);
         self::assertFalse($wizard->updateNecessary());
+    }
+
+    #[Test]
+    public function legacyColumnsWithoutDefaultValueAreFilled(): void
+    {
+        $category = $this->connection('sys_category');
+        // cal 1.x added notification_emails to sys_category as "text NOT NULL" without a default value
+        if ($category->getDatabasePlatform() instanceof SQLitePlatform) {
+            // SQLite cannot add a NOT NULL column without a default value: rebuild the table
+            $sql = (string)$category->fetchOne('SELECT sql FROM sqlite_master WHERE type = \'table\' AND name = \'sys_category\'');
+            $category->executeStatement('ALTER TABLE sys_category RENAME TO sys_category_before');
+            $category->executeStatement((string)preg_replace('/\)\s*$/', ', notification_emails TEXT NOT NULL)', $sql));
+            $category->executeStatement('DROP TABLE sys_category_before');
+        } else {
+            $category->executeStatement('ALTER TABLE sys_category ADD COLUMN notification_emails text NOT NULL');
+        }
+        $category->executeStatement('CREATE TABLE tx_cal_category (uid int, pid int, title varchar(255))');
+        $category->insert('tx_cal_category', ['uid' => 3, 'pid' => 5, 'title' => 'Meetings']);
+        $output = new BufferedOutput();
+        $wizard = $this->wizard($output);
+        self::assertTrue($wizard->updateNecessary());
+        self::assertTrue($wizard->executeUpdate());
+        $uid = $this->get(Registry::class)->get('tx_cal', 'v4CategoryMapping')[3];
+        self::assertSame(['Meetings', ''], [$this->row('sys_category', $uid)['title'], $this->row('sys_category', $uid)['notification_emails']]);
     }
 }

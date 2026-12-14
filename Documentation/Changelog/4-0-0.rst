@@ -194,3 +194,9 @@ Bugfixes
     organizer is left out now). The description is exported as plain text,
     the HTML version as `X-ALT-DESC`. Upgrade wizard `cal_icsData`.
 *   The upgrade wizard `cal_icsData` is executed only once.
+*   The list view accepts the start and end values of cal 1.x (`cal:today`,
+    `cal:monthstart`, …) still stored in migrated plugins, invalid values use
+    the default (was: exception `DateMalformedStringException`).
+*   The upgrade wizard `cal_v4Categories` fills columns of `sys_category`
+    that are `NOT NULL` without a default value (e.g. `notification_emails`
+    of cal 1.x) instead of failing.

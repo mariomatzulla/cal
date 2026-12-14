@@ -117,6 +117,9 @@ final class V4CategoriesUpgradeWizard implements UpgradeWizardInterface, ChattyI
         $headerStyle = $this->legacySchema->findColumn($categoryTable, 'headerstyle');
         $parentColumn = $this->legacySchema->findColumn($categoryTable, 'parent_category');
         $translationParent = $this->legacySchema->findColumn($categoryTable, 'l18n_parent');
+        // Columns of other extensions or of cal 1.x (e.g. notification_emails) can be NOT NULL without a default value
+        $defaults = $this->legacySchema->getNotNullDefaults('sys_category');
+        unset($defaults['uid']);
 
         foreach ($rows as $row) {
             $category = [
@@ -134,7 +137,7 @@ final class V4CategoriesUpgradeWizard implements UpgradeWizardInterface, ChattyI
             if (isset($targetColumns['tx_cal_color']) && $headerStyle !== null) {
                 $category['tx_cal_color'] = self::HEADER_STYLE_COLORS[(string)$row[$headerStyle]] ?? '';
             }
-            $category = array_intersect_key($category, array_flip($targetColumns));
+            $category = array_intersect_key($category, array_flip($targetColumns)) + $defaults;
             $connection->insert('sys_category', $category);
             $mapping[(int)$row['uid']] = (int)$connection->lastInsertId();
         }

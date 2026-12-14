@@ -103,4 +103,18 @@ final class ContentControllerTest extends UnitTestCase
         $list = self::controller(['view' => ['list' => ['maxEvents' => '2']]])->call('prepareListEvents', $events, $start, $end);
         self::assertSame([4, 5], array_map(static fn($event): int => $event->getUid(), $list));
     }
+
+    #[Test]
+    public function listBoundariesAcceptPhpFormatsAndValuesOfCal1(): void
+    {
+        $controller = self::controller([]);
+        $today = (new \DateTime('today'))->format('Y-m-d H:i');
+        // value of cal 1.x, still stored in migrated plugins
+        self::assertSame($today, $controller->call('listBoundary', 'cal:today', 'now')->format('Y-m-d H:i'));
+        self::assertSame($today, $controller->call('listBoundary', 'today 00:00:00', 'now')->format('Y-m-d H:i'));
+        self::assertSame((new \DateTime('first day of this month'))->format('Y-m-d') . ' 00:00', $controller->call('listBoundary', 'cal:monthstart', 'now')->format('Y-m-d H:i'));
+        // empty and invalid values: default
+        self::assertSame((new \DateTime('+1 month'))->format('Y-m-d'), $controller->call('listBoundary', '', '+1 month')->format('Y-m-d'));
+        self::assertSame((new \DateTime('+1 month'))->format('Y-m-d'), $controller->call('listBoundary', 'cal:nonsense', '+1 month')->format('Y-m-d'));
+    }
 }

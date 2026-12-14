@@ -101,10 +101,24 @@ class ContentController extends ActionController
         return $this->listAction();
     }
 
+    /**
+     * Start or end of the list view: relative PHP date formats ("today 00:00:00", "+1 month") and the values of
+     * cal 1.x ("cal:today", "cal:monthend", ...), which are still stored in migrated plugins.
+     * Values that cannot be parsed fall back to the default.
+     */
+    protected static function listBoundary(string $value, string $default): CalendarDateTime
+    {
+        try {
+            return CalculateDateTime::parseTcaString($value !== '' ? $value : $default);
+        } catch (\Exception) {
+            return CalculateDateTime::parseTcaString($default);
+        }
+    }
+
     public function listAction(): ResponseInterface
     {
-        $starttime = new \DateTime((string)($this->settings ['view'] ['list'] ['starttime'] ?? '') ?: 'now');
-        $endtime = new \DateTime((string)($this->settings ['view'] ['list'] ['endtime'] ?? '') ?: '+1 month');
+        $starttime = self::listBoundary((string)($this->settings ['view'] ['list'] ['starttime'] ?? ''), 'now');
+        $endtime = self::listBoundary((string)($this->settings ['view'] ['list'] ['endtime'] ?? ''), '+1 month');
         $events = $this->prepareListEvents($this->fetchEvents($starttime, $endtime), $starttime, $endtime);
 
         // Group the events by year of their start
