@@ -22,7 +22,7 @@ use TYPO3\CMS\Core\Upgrades\DatabaseUpdatedPrerequisite;
 use TYPO3\CMS\Core\Upgrades\UpgradeWizardInterface;
 
 /**
- * Creates the URL segments (field "slug") of events, locations and organizers, which are
+ * Creates the URL segments (field "slug") of events, locations, organizers and calendars, which are
  * needed for the speaking URLs of the route enhancer (Configuration/Routes/Cal.yaml).
  */
 #[UpgradeWizard('cal_slugs')]
@@ -41,14 +41,14 @@ final class SlugUpgradeWizard implements UpgradeWizardInterface, ChattyInterface
 
     public function getTitle(): string
     {
-        return 'Calendar Base (cal): create the URL segments of events, locations and organizers, make them unique';
+        return 'Calendar Base (cal): create the URL segments of events, locations, organizers and calendars, make them unique';
     }
 
     public function getDescription(): string
     {
-        return 'Fills the empty field "URL segment" (slug) of events, locations and organizers and replaces URL segments '
+        return 'Fills the empty field "URL segment" (slug) of events, locations, organizers and calendars and replaces URL segments '
             . 'used by an older record of the same language (e.g. in a folder outside of a site). The speaking URLs '
-            . 'of the detail views use it. Run the wizard "migrate calendars, events, locations and organizers" first '
+            . 'of the detail views and the calendar subscriptions use it. Run the wizard "migrate calendars, events, locations and organizers" first '
             . 'when updating from cal 1.x.';
     }
 

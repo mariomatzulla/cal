@@ -254,6 +254,68 @@
 
 	}
 
+	/* --- Calendar subscription (Partials/List/Feeds) ------------------- */
+	.cal-feeds {
+		margin-block-start: var(--cal-space-xl);
+		padding-block-start: var(--cal-space-lg);
+		border-block-start: 1px solid var(--cal-color-border, currentColor);
+
+		.cal-feeds__title {
+			margin-block: 0 var(--cal-space-md);
+			font-size: 1.1rem;
+		}
+
+		.cal-feeds__list,
+		.cal-feeds__urls {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--cal-space-sm);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.cal-feeds__urls {
+			flex-direction: column;
+		}
+
+		.cal-feeds__button {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--cal-space-xs);
+			padding: 0.375rem 1rem;
+			border: 2px solid var(--cal-entry-color-accent);
+			border-radius: var(--cal-radius-lg);
+			color: var(--cal-entry-color-accent);
+			font-size: 0.85rem;
+			font-weight: 500;
+			text-decoration: none;
+			transition: background-color 0.2s, color 0.2s;
+
+			&:is(:hover, :focus-visible) {
+				background-color: var(--cal-entry-color-accent);
+				color: #fff;
+			}
+		}
+
+		.cal-feeds__hint {
+			margin-block: var(--cal-space-md) var(--cal-space-sm);
+			color: var(--cal-color-text-muted);
+			font-size: 0.85rem;
+		}
+
+		.cal-feeds__url {
+			box-sizing: border-box;
+			width: 100%;
+			max-width: 40rem;
+			padding: 0.375rem 0.5rem;
+			border: 1px solid var(--cal-color-border, currentColor);
+			border-radius: var(--cal-radius-sm, 4px);
+			font: inherit;
+			font-size: 0.8rem;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.event-cards > .event-card,
 		.event-card__more .cal-icon {

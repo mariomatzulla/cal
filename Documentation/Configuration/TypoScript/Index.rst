@@ -40,25 +40,10 @@ Setting                                   Type        Default          Descripti
 `plugin.tx_cal.settings.singleMaxW`       int         1400             Width of the images of the event view
 `plugin.tx_cal.settings.listMaxW`         int         400              Width of the further images
 `plugin.tx_cal.settings.view.timeFormat`  string      `HH:mm`          Time format of all views
-`…view.privateEvents.busyTitle`          string      (empty)          Text of private events for visitors
+`…view.privateEvents.busyTitle`           string      (empty)          Text of private events for visitors
 `…view.ics.showIcsLinks`                  bool        true             Show the iCalendar download link
-`…view.ics.typeNum`                       int         150              Page type of the ..  _typoscript-private-events:
-
-Private events
-==============
-
-`view.privateEvents.busyTitle`
-    Events marked as private or confidential (field :guilabel:`Visibility`,
-    iCalendar `CLASS`, e.g. set in Thunderbird) are shown to visitors with this
-    text instead of the title, only with their time: no texts, location, images,
-    link and iCalendar download. Empty (default): "Busy", translated ("Belegt").
-
-    The owners of the calendar see the complete event after the login, marked
-    with an icon (struck through eye): frontend users and groups of the field
-    :guilabel:`Owner` of the calendar and frontend users with the calendar in
-    their field :guilabel:`Calendars` (CalDAV). These pages are not cached.
-
-iCalendar download
+`…view.ics.showSubscribeLinks`            bool        true             Show the calendar subscription links
+`…view.ics.typeNum`                       int         150              Page type of the iCalendar download
 ========================================  ==========  ===============  =====================================
 
 ..  _typoscript-general:
@@ -258,10 +243,26 @@ Lightbox
     Size of the enlarged images in the lightbox of the event and list view,
     default `1600` × `1200`.
 
+..  _typoscript-private-events:
+
+Private events
+==============
+
+`view.privateEvents.busyTitle`
+    Events marked as private or confidential (field :guilabel:`Visibility`,
+    iCalendar `CLASS`, e.g. set in Thunderbird) are shown to visitors with this
+    text instead of the title, only with their time: no texts, location, images,
+    link and iCalendar download. Empty (default): "Busy", translated ("Belegt").
+
+    The owners of the calendar see the complete event after the login, marked
+    with an icon (struck through eye): frontend users and groups of the field
+    :guilabel:`Owner` of the calendar and frontend users with the calendar in
+    their field :guilabel:`Calendars` (CalDAV). These pages are not cached.
+
 ..  _typoscript-ics:
 
-iCalendar download
-==================
+iCalendar download and subscription
+===================================
 
 `view.ics.showIcsLinks`
     Show the link "Add to calendar (.ics)" in the event view. The view `ics`
@@ -270,3 +271,21 @@ iCalendar download
 `view.ics.typeNum`
     Page type of the download, default `150`. With the route enhancer the
     download has the URL :samp:`/ics/<event>.ics`, see :ref:`speaking-urls`.
+
+`view.ics.showSubscribeLinks`
+    Show the links "Subscribe to …" below the list view, one per calendar of
+    the plugin (calendar filter and storage folders of the plugin). The view
+    `ics` must be allowed. External calendars (URL or ICS file) have no
+    subscription, their source can be subscribed directly. The links use the scheme `webcal://`, which opens
+    the subscription in the calendar program; the `https://` address is shown
+    below for copying.
+
+    The subscription (action `feed`, argument `calendar`) contains all events
+    of the calendar from their stored iCalendar data, recurrences and their
+    exceptions included, and asks calendar programs to reload it every
+    12 hours (`REFRESH-INTERVAL`, `X-PUBLISHED-TTL`). Private and confidential
+    events only contain their time, their title is
+    :ref:`view.privateEvents.busyTitle <typoscript-private-events>`. With the
+    route enhancer the URL is :samp:`/calendar/<slug>.ics`
+    (German :samp:`/kalender/<slug>.ics`) with the field "URL segment" of the
+    calendar, see :ref:`speaking-urls`.

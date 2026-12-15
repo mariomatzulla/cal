@@ -182,6 +182,9 @@ plugin.tx_cal.settings {
 
 		ics {
 			showIcsLinks = {$plugin.tx_cal.settings.view.ics.showIcsLinks}
+			# Links below the list view to subscribe the calendars of the plugin (iCalendar feed with all
+			# events of a calendar, URL /calendar/<uid> with the routes of Configuration/Routes/Cal.yaml)
+			showSubscribeLinks = {$plugin.tx_cal.settings.view.ics.showSubscribeLinks}
 			typeNum = {$plugin.tx_cal.settings.view.ics.typeNum}
 			eventUidPrefix = {$plugin.tx_cal.settings.view.ics.eventUidPrefix}
 		}

@@ -18,5 +18,8 @@
       <p class="no-results"><f:translate key="LLL:EXT:cal/Resources/Private/Language/locallang.xlf:l_no_results" /></p>
     </f:else>
   </f:if>
+  <f:if condition="{feeds}">
+    <f:render partial="List/Feeds" arguments="{feeds: feeds}" />
+  </f:if>
 </div>
 </html>

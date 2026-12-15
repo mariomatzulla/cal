@@ -99,8 +99,8 @@ final class SlugServiceTest extends FunctionalTestCase
     public function tablesWithoutSlugField(): void
     {
         $subject = new SlugService($this->get(ConnectionPool::class));
-        self::assertFalse($subject->hasSlugField('tx_cal_domain_model_calendar'));
-        self::assertSame(0, $subject->countMissing('tx_cal_domain_model_calendar'));
-        self::assertSame(0, $subject->fillMissing('tx_cal_domain_model_calendar'));
+        self::assertFalse($subject->hasSlugField('tx_cal_domain_model_exception_event'));
+        self::assertSame(0, $subject->countMissing('tx_cal_domain_model_exception_event'));
+        self::assertSame(0, $subject->fillMissing('tx_cal_domain_model_exception_event'));
     }
 }

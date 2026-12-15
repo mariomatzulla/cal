@@ -63,6 +63,15 @@
 			<trans-unit id="l_event_ics_download" resname="l_event_ics_download">
 				<source>Add to calendar (.ics)</source>
 			</trans-unit>
+			<trans-unit id="l_feed_title" resname="l_feed_title">
+				<source>Subscribe to the calendar</source>
+			</trans-unit>
+			<trans-unit id="l_feed_subscribe" resname="l_feed_subscribe">
+				<source>Subscribe to &quot;%s&quot;</source>
+			</trans-unit>
+			<trans-unit id="l_feed_hint" resname="l_feed_hint">
+				<source>The calendar program loads new and changed events automatically. If the link does not open your calendar program, copy the address and add it there as a calendar subscription:</source>
+			</trans-unit>
 			<trans-unit id="l_no_results" resname="l_no_results" >
 				<source>No events found.</source>
 			</trans-unit>

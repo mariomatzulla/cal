@@ -19,6 +19,7 @@ use MarioMatzulla\Cal\Domain\Repository\EventRepository;
 use MarioMatzulla\Cal\Events\SearchEventsEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 #[CoversClass(EventRepository::class)]
@@ -82,6 +83,22 @@ final class EventRepositoryTest extends FunctionalTestCase
         self::assertSame([1, 2, 6], self::uids($this->subject->findAllForCalendarNative(1)));
         self::assertSame(4, $this->subject->countWithPage(5));
         self::assertSame(5, $this->subject->countAll());
+    }
+
+    #[Test]
+    public function findIcsDataForCalendarReturnsTheStoredDataOfTheVisibleEvents(): void
+    {
+        $connection = $this->get(ConnectionPool::class)->getConnectionForTable('tx_cal_domain_model_event');
+        $connection->update('tx_cal_domain_model_event', ['caldav_data' => 'weekly'], ['uid' => 2]);
+        $connection->update('tx_cal_domain_model_event', ['caldav_data' => 'long'], ['uid' => 6]);
+        // ordered by start, without events without data (1) and deleted events (4)
+        self::assertSame(['weekly', 'long'], $this->subject->findIcsDataForCalendar(1));
+        self::assertSame([], $this->subject->findIcsDataForCalendar(1, [6]));
+        self::assertSame(['BEGIN:VCALENDAR'], $this->subject->findIcsDataForCalendar(2, [6]));
+        // hidden events and translations are not part of the feed
+        $connection->update('tx_cal_domain_model_event', ['hidden' => 1], ['uid' => 2]);
+        $connection->update('tx_cal_domain_model_event', ['sys_language_uid' => 1], ['uid' => 6]);
+        self::assertSame([], $this->subject->findIcsDataForCalendar(1));
     }
 
     #[Test]

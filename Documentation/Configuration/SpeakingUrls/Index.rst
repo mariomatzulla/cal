@@ -33,6 +33,7 @@ Location      ``/location/community-hall``          ``/ort/gemeindehaus``
 Organizer     ``/organizer/sports-club``            ``/veranstalter/sportverein``
 List          ``/list``                             ``/liste``
 ICS file      ``/ics/cleaning-day.ics``             ``/ics/friedhofsreinigung.ics``
+Subscription  ``/calendar/sports-club.ics``          ``/kalender/sportverein.ics``
 ============  ====================================  ==========================================
 
 The date of an event is part of its URL, so every date of a recurring event has its own URL.
@@ -40,11 +41,11 @@ The date of an event is part of its URL, so every date of a recurring event has 
 URL segments
 ============
 
-Events, locations and organizers have the field "URL segment" (``slug``). It is created from the
-title / name when the record is saved in the backend, by the import of external calendars and by
+Events, locations, organizers and calendars have the field "URL segment" (``slug``). It is created
+from the title / name when the record is saved in the backend, by the import of external calendars and by
 CalDAV. The URL segment is unique in the table (``eval = unique``), records with the same title get a
 number, e.g. ``meeting-1``. Existing records get it from the upgrade wizard "Calendar Base (cal):
-create the URL segments of events, locations and organizers, make them unique". The wizard also
+create the URL segments of events, locations, organizers and calendars, make them unique". The wizard also
 replaces URL segments used by another record of the same language, e.g. created by older versions
 for records in a folder outside of a site. Records without URL segment are linked with the uid as
 parameter.
@@ -53,7 +54,7 @@ Own words
 =========
 
 The words of the paths come from the aspects ``label_week``, ``label_event``, ``label_list``, ``label_ics``,
-``label_location`` and ``label_organizer`` (type ``LocaleModifier``). Override them after the import,
+``label_feed``, ``label_location`` and ``label_organizer`` (type ``LocaleModifier``). Override them after the import,
 e.g. for English only URLs with other words:
 
 .. code-block:: yaml

@@ -21,7 +21,7 @@ use TYPO3\CMS\Core\DataHandling\SlugHelper;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * Fills the URL segment (field "slug") of events, locations and organizers.
+ * Fills the URL segment (field "slug") of events, locations, organizers and calendars.
  *
  * The backend form (DataHandler) creates the slug itself. Records written directly to the
  * database (import of external calendars, CalDAV, upgrade from cal 1.x) get it here.
@@ -38,6 +38,7 @@ final class SlugService
         'tx_cal_domain_model_event',
         'tx_cal_domain_model_location',
         'tx_cal_domain_model_organizer',
+        'tx_cal_domain_model_calendar',
     ];
 
     /**

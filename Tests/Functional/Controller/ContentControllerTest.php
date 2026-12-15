@@ -15,6 +15,7 @@ namespace MarioMatzulla\Cal\Tests\Functional\Controller;
  * LICENSE.txt file that was distributed with this source code.
  */
 use MarioMatzulla\Cal\Controller\ContentController;
+use MarioMatzulla\Cal\Service\CalendarFeedBuilder;
 use MarioMatzulla\Cal\Service\PrivateEventService;
 use MarioMatzulla\Cal\Utility\RecurrenceGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,6 +26,7 @@ use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 #[CoversClass(ContentController::class)]
+#[CoversClass(CalendarFeedBuilder::class)]
 #[CoversClass(PrivateEventService::class)]
 final class ContentControllerTest extends FunctionalTestCase
 {
@@ -224,6 +226,51 @@ final class ContentControllerTest extends FunctionalTestCase
 
         $this->setFlexForm(['allowedViews' => 'list']);
         self::assertStringContainsString('The ICS view is not allowed', $this->render(['action' => 'ics', 'uid' => 1], ['type' => '150']));
+    }
+
+    #[Test]
+    public function calendarFeed(): void
+    {
+        $events = $this->get(ConnectionPool::class)->getConnectionForTable('tx_cal_domain_model_event');
+        $vEvent = static fn(string $lines): string => "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:" . md5($lines) . "\r\nDTSTAMP:20261201T000000Z\r\nDTSTART:20261220T200000Z\r\n" . $lines . "END:VEVENT\r\nEND:VCALENDAR\r\n";
+        $events->update('tx_cal_domain_model_event', ['caldav_data' => $vEvent("SUMMARY:Concert\r\n")], ['uid' => 1]);
+        $events->update('tx_cal_domain_model_event', ['caldav_data' => $vEvent("SUMMARY:Doctor\r\nCLASS:PRIVATE\r\n")], ['uid' => 2]);
+        $events->update('tx_cal_domain_model_event', ['caldav_data' => $vEvent("SUMMARY:Other calendar\r\n")], ['uid' => 4]);
+        $this->setFlexForm(['allowedViews' => 'list,ics']);
+
+        // subscription links of all calendars below the list view
+        $body = $this->render();
+        self::assertStringContainsString('class="cal-feeds"', $body);
+        self::assertMatchesRegularExpression('#href="webcal://example\.org/events\?[^"]*calendar%5D=1#', $body);
+        self::assertMatchesRegularExpression('#value="https://example\.org/events\?[^"]*calendar%5D=2#', $body);
+
+        // all events of the calendar, private events as "busy"
+        $feed = $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']);
+        self::assertStringContainsString('X-WR-CALNAME:Club', $feed);
+        self::assertStringContainsString('SUMMARY:Concert', $feed);
+        self::assertStringContainsString('SUMMARY:Busy', $feed);
+        self::assertStringNotContainsString('Doctor', $feed);
+        self::assertStringNotContainsString('Other calendar', $feed);
+        self::assertStringContainsString('Could not find the calendar', $this->render(['action' => 'feed', 'calendar' => 99], ['type' => '150']));
+        self::assertStringContainsString('Could not find the calendar', $this->render(['action' => 'feed'], ['type' => '150']));
+        $this->setFlexForm(['allowedViews' => 'list,ics', 'myTS' => 'view.privateEvents.busyTitle = Occupied']);
+        self::assertStringContainsString('SUMMARY:Occupied', $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']));
+
+        // only the calendars of the plugin
+        $this->setFlexForm(['allowedViews' => 'list,ics', 'calendarMode' => '2', 'calendarSelection' => '1']);
+        self::assertStringContainsString('Could not find the calendar', $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']));
+        self::assertStringContainsString('SUMMARY:Other calendar', $this->render(['action' => 'feed', 'calendar' => 2], ['type' => '150']));
+        self::assertDoesNotMatchRegularExpression('#calendar%5D=1#', $this->render());
+
+        // without links, the feed is still available
+        $this->setFlexForm(['allowedViews' => 'list,ics', 'myTS' => 'view.ics.showSubscribeLinks = 0']);
+        self::assertStringNotContainsString('cal-feeds', $this->render());
+        self::assertStringContainsString('SUMMARY:Concert', $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']));
+
+        // only if the ICS view is allowed
+        $this->setFlexForm(['allowedViews' => 'list']);
+        self::assertStringNotContainsString('cal-feeds', $this->render());
+        self::assertStringContainsString('The ICS view is not allowed', $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']));
     }
 
     #[Test]

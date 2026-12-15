@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace MarioMatzulla\Cal\Controller;
 
+use MarioMatzulla\Cal\Domain\Repository\CalendarRepository;
+use MarioMatzulla\Cal\Domain\Repository\EventRepository;
 use MarioMatzulla\Cal\Events\FilterEventsEvent;
 use MarioMatzulla\Cal\Events\GetEventEvent;
 use MarioMatzulla\Cal\Events\GetLocationEvent;
 use MarioMatzulla\Cal\Events\GetOrganizerEvent;
 use MarioMatzulla\Cal\Events\SearchEventsEvent;
 use MarioMatzulla\Cal\Model\CalendarDateTime;
+use MarioMatzulla\Cal\Service\CalendarFeedBuilder;
 use MarioMatzulla\Cal\Service\PageCacheService;
+use MarioMatzulla\Cal\Service\PrivateEventService;
 use MarioMatzulla\Cal\Utility\CalculateDateTime;
 use MarioMatzulla\Cal\Utility\HelperFunctions;
 use MarioMatzulla\Cal\Utility\WeekStart;
@@ -19,6 +23,7 @@ use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Fluid\View\FluidViewAdapter;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 
@@ -44,9 +49,30 @@ class ContentController extends ActionController
 
     private PageCacheService $pageCacheService;
 
+    private CalendarRepository $calendarRepository;
+
+    private EventRepository $eventRepository;
+
+    private CalendarFeedBuilder $calendarFeedBuilder;
+
     public function injectPageCacheService(PageCacheService $pageCacheService): void
     {
         $this->pageCacheService = $pageCacheService;
+    }
+
+    public function injectCalendarRepository(CalendarRepository $calendarRepository): void
+    {
+        $this->calendarRepository = $calendarRepository;
+    }
+
+    public function injectEventRepository(EventRepository $eventRepository): void
+    {
+        $this->eventRepository = $eventRepository;
+    }
+
+    public function injectCalendarFeedBuilder(CalendarFeedBuilder $calendarFeedBuilder): void
+    {
+        $this->calendarFeedBuilder = $calendarFeedBuilder;
     }
 
     /**
@@ -134,6 +160,7 @@ class ContentController extends ActionController
         $this->view->assign('eventCount', count($events));
         $this->view->assign('eventLink', $this->getEventLinkConfiguration());
         $this->view->assign('viewLinks', $this->getViewLinkConfiguration());
+        $this->view->assign('feeds', $this->getFeedLinks());
         $this->view->assign('view', 'list');
         $this->addToAllViews();
         $this->useTemplateFile((string)($this->settings ['view'] ['list'] ['templateFile'] ?? ''));
@@ -667,6 +694,93 @@ class ContentController extends ActionController
         $this->view->assign('version', $version);
         $this->addToAllViews();
         return $this->responseFactory->createResponse()->withAddedHeader('Expires', '0')->withAddedHeader('Pragma', '')->withAddedHeader('Cache-Control', 'must-revalidate, post-check=0, pre-check=0')->withAddedHeader('Content-Disposition', 'attachment; filename="' . $this->getIcsFileName((string)$event->getTitle()) . '"')->withAddedHeader('Content-Type', 'text/calendar; charset=utf-8')->withBody($this->streamFactory->createStream($this->view->render()));
+    }
+
+    /**
+     * iCalendar subscription of a calendar (argument "calendar"): all events of the calendar in one file.
+     * Only if the ICS view is one of the allowed views of the plugin and the calendar is shown by the plugin
+     * (calendar filter and storage folders of the plugin).
+     */
+    public function feedAction(): ResponseInterface
+    {
+        if (!in_array('ics', (array)($this->settings ['view'] ['allowedViewsToLinkTo'] ?? []), true)) {
+            return $this->responseFactory->createResponse(404)
+              ->withHeader('Content-Type', 'text/plain; charset=utf-8')
+              ->withBody($this->streamFactory->createStream('The ICS view is not allowed'));
+        }
+        $calendarId = $this->request->hasArgument('calendar') && is_scalar($this->request->getArgument('calendar'))
+            ? (int)$this->request->getArgument('calendar')
+            : 0;
+        $calendar = null;
+        foreach ($calendarId > 0 ? $this->getFeedCalendars() : [] as $row) {
+            if ((int)$row['uid'] === $calendarId) {
+                $calendar = $row;
+            }
+        }
+        if ($calendar === null) {
+            return $this->responseFactory->createResponse(404)
+              ->withHeader('Content-Type', 'text/plain; charset=utf-8')
+              ->withBody($this->streamFactory->createStream('Could not find the calendar'));
+        }
+        $content = $this->calendarFeedBuilder->build(
+            $calendar,
+            $this->eventRepository->findIcsDataForCalendar($calendarId, $this->getStoragePageIds()),
+            ExtensionManagementUtility::getExtensionVersion('cal'),
+            $this->getBusyTitle(),
+        );
+        return $this->responseFactory->createResponse()
+            ->withHeader('Content-Type', 'text/calendar; charset=utf-8')
+            ->withHeader('Content-Disposition', 'inline; filename="' . $this->getIcsFileName((string)($calendar['title'] ?? '')) . '"')
+            ->withBody($this->streamFactory->createStream($content));
+    }
+
+    /**
+     * Calendars of the plugin that can be subscribed (calendar filter and storage folders of the plugin)
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function getFeedCalendars(): array
+    {
+        [$calendarIds, $excludedCalendarIds] = $this->getCalendarFilter();
+        return $this->calendarRepository->findForFeeds($calendarIds, $excludedCalendarIds, $this->getStoragePageIds());
+    }
+
+    /**
+     * Subscription links of the calendars of the plugin, if the ICS view is allowed and
+     * view.ics.showSubscribeLinks is set: the URL (https) and the same URL with the scheme webcal
+     * that opens the subscription in the calendar program.
+     *
+     * @return list<array{uid: int, title: string, url: string, webcal: string}>
+     */
+    protected function getFeedLinks(): array
+    {
+        $ics = (array)($this->settings ['view'] ['ics'] ?? []);
+        if (!in_array('ics', (array)($this->settings ['view'] ['allowedViewsToLinkTo'] ?? []), true) || (int)($ics ['showSubscribeLinks'] ?? 0) !== 1) {
+            return [];
+        }
+        $links = [];
+        foreach ($this->getFeedCalendars() as $calendar) {
+            $url = $this->uriBuilder->reset()
+                ->setTargetPageType((int)($ics ['typeNum'] ?? 150))
+                ->setCreateAbsoluteUri(true)
+                ->uriFor('feed', ['calendar' => (int)$calendar['uid']]);
+            $links[] = [
+                'uid' => (int)$calendar['uid'],
+                'title' => (string)$calendar['title'],
+                'url' => $url,
+                'webcal' => (string)preg_replace('#^https?://#i', 'webcal://', $url),
+            ];
+        }
+        return $links;
+    }
+
+    /**
+     * Title of private events: view.privateEvents.busyTitle, otherwise the label "Busy"
+     */
+    private function getBusyTitle(): string
+    {
+        $title = trim((string)($this->settings ['view'] ['privateEvents'] ['busyTitle'] ?? ''));
+        return $title !== '' ? $title : (string)(LocalizationUtility::translate(PrivateEventService::LABEL) ?? 'Busy');
     }
 
     /**

@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Subscription links of the calendars of the plugin (view.ics.showSubscribeLinks), see ContentController::getFeedLinks()</f:comment>
+<section class="cal-feeds">
+  <h2 class="cal-feeds__title"><f:translate key="LLL:EXT:cal/Resources/Private/Language/locallang.xlf:l_feed_title" /></h2>
+  <ul class="cal-feeds__list">
+    <f:for each="{feeds}" as="feed">
+      <li class="cal-feeds__item">
+        <a class="cal-feeds__button" href="{feed.webcal}">
+          <f:render partial="Icon/Icon" arguments="{name: 'calendar'}" />
+          {f:translate(key: 'LLL:EXT:cal/Resources/Private/Language/locallang.xlf:l_feed_subscribe', arguments: {0: feed.title})}
+        </a>
+      </li>
+    </f:for>
+  </ul>
+  <p class="cal-feeds__hint"><f:translate key="LLL:EXT:cal/Resources/Private/Language/locallang.xlf:l_feed_hint" /></p>
+  <ul class="cal-feeds__urls">
+    <f:for each="{feeds}" as="feed">
+      <li><input class="cal-feeds__url" type="text" readonly="readonly" value="{feed.url}" aria-label="{feed.title}" /></li>
+    </f:for>
+  </ul>
+</section>
+</html>

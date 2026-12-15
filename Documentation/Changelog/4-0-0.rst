@@ -124,6 +124,14 @@ Features
     export, see :ref:`caldav-recurrence`. External calendars no longer depend
     on the rules supported by `sabre/vobject` (e.g. `BYSETPOS` of a yearly
     rule, "the 20th Monday of the year").
+*   Calendar subscription: the action `feed` of the plugin delivers all events
+    of a calendar as one iCalendar file (class `CalendarFeedBuilder`, URL
+    :samp:`/calendar/<slug>.ics` with the routes of cal, new field
+    "URL segment" of calendars, filled by the upgrade wizard `cal_slugs`). The
+    list view shows the subscription links (`webcal://`) of the calendars of
+    the plugin (partial `List/Feeds`, CSS class `cal-feeds`, setting
+    `view.ics.showSubscribeLinks`), see :ref:`typoscript-ics`. Private events
+    only contain their time, external calendars have no subscription.
 *   Unit and functional tests with 100 % code coverage, scripts
     `composer test:unit`, `test:functional`, `test:coverage`, and a release
     script for the TER (with or without the bundled Sabre libraries), see

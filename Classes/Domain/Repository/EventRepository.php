@@ -110,6 +110,36 @@ class EventRepository extends \MarioMatzulla\Cal\Domain\Repository\BaseRepositor
         return $query->matching($query->logicalAnd(...$conditions))->execute(false);
     }
 
+    /**
+     * Stored iCalendar data of the events of a calendar for its subscription (CalendarFeedBuilder):
+     * visible events of the default language with iCalendar data, optionally only from the given storage folders
+     *
+     * @param array<int> $pageIds storage folders, empty: all
+     * @return list<string>
+     */
+    public function findIcsDataForCalendar(int $calendarId, array $pageIds = []): array
+    {
+        $queryBuilder = $this->getQueryBuilder();
+        $conditions = [
+            $queryBuilder->expr()->eq('calendar_id', $queryBuilder->createNamedParameter($calendarId, Connection::PARAM_INT)),
+            $queryBuilder->expr()->in('sys_language_uid', $queryBuilder->createNamedParameter([0, -1], Connection::PARAM_INT_ARRAY)),
+            $queryBuilder->expr()->neq('caldav_data', $queryBuilder->createNamedParameter('')),
+            $queryBuilder->expr()->isNotNull('caldav_data'),
+        ];
+        if ($pageIds !== []) {
+            $conditions[] = $queryBuilder->expr()->in('pid', $queryBuilder->createNamedParameter(array_map('intval', $pageIds), Connection::PARAM_INT_ARRAY));
+        }
+        $rows = $queryBuilder->select('caldav_data')
+            ->from($this->tableName)
+            ->where(...$conditions)
+            ->orderBy('start_date')
+            ->addOrderBy('start_time')
+            ->addOrderBy('uid')
+            ->executeQuery()
+            ->fetchFirstColumn();
+        return array_values(array_map('strval', $rows));
+    }
+
     public function findAllForCalendarNative(int $calendarId)
     {
         $queryBuilder = $this->getQueryBuilder();

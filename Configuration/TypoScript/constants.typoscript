@@ -17,6 +17,8 @@ plugin.tx_cal.settings {
 	view.privateEvents.busyTitle =
 	# cat=Calendar Base/ics/10; type=boolean; label=Show iCalendar links
 	view.ics.showIcsLinks = 1
+	# cat=Calendar Base/ics/15; type=boolean; label=Show calendar subscription links (webcal) below the list view
+	view.ics.showSubscribeLinks = 1
 	# cat=Calendar Base/ics/20; type=int+; label=Page type of the iCalendar export
 	view.ics.typeNum = 150
 	# cat=Calendar Base/ics/30; type=string; label=Prefix for event UIDs (e.g. the domain of the site)

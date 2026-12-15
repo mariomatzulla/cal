@@ -18,7 +18,7 @@ ExtensionUtility::configurePlugin(
     'Cal',
     'Controller',
     [
-        ContentController::class => 'index,list,event,ics,year,month,week,day,location,organizer',
+        ContentController::class => 'index,list,event,ics,feed,year,month,week,day,location,organizer',
     ],
     // non-cacheable actions
     [

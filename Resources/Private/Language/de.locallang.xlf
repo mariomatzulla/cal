@@ -27,6 +27,18 @@
 				<source>Attachment(s)</source>
 				<target>Anhänge</target>
 			</trans-unit>
+			<trans-unit id="l_feed_title" resname="l_feed_title" approved="yes">
+				<source>Subscribe to the calendar</source>
+				<target>Kalender abonnieren</target>
+			</trans-unit>
+			<trans-unit id="l_feed_subscribe" resname="l_feed_subscribe" approved="yes">
+				<source>Subscribe to &quot;%s&quot;</source>
+				<target>„%s“ abonnieren</target>
+			</trans-unit>
+			<trans-unit id="l_feed_hint" resname="l_feed_hint" approved="yes">
+				<source>The calendar program loads new and changed events automatically. If the link does not open your calendar program, copy the address and add it there as a calendar subscription:</source>
+				<target>Das Kalenderprogramm lädt neue und geänderte Termine automatisch. Falls der Link Ihr Kalenderprogramm nicht öffnet, kopieren Sie die Adresse und fügen Sie sie dort als Kalender-Abonnement hinzu:</target>
+			</trans-unit>
 			<trans-unit id="l_event_ics_download" resname="l_event_ics_download" approved="yes">
 				<source>Add to calendar (.ics)</source>
 				<target>In Kalender übernehmen (.ics)</target>

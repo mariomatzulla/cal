@@ -118,6 +118,7 @@ final class SmallUpgradeWizardsTest extends FunctionalTestCase
     public function slugs(): void
     {
         $this->connection('tx_cal_domain_model_location')->insert('tx_cal_domain_model_location', ['uid' => 1, 'pid' => 5, 'name' => 'Town hall', 'slug' => '']);
+        $this->connection('tx_cal_domain_model_calendar')->insert('tx_cal_domain_model_calendar', ['uid' => 1, 'pid' => 5, 'title' => 'Sports club', 'slug' => '']);
         $wizard = $this->get(SlugUpgradeWizard::class);
         self::assertWizardInformation($wizard);
         self::assertTrue($wizard->updateNecessary());
@@ -125,7 +126,10 @@ final class SmallUpgradeWizardsTest extends FunctionalTestCase
         $wizard->setOutput($output);
         self::assertTrue($wizard->executeUpdate());
         self::assertSame([1 => 'town-hall'], $this->values('tx_cal_domain_model_location', 'slug'));
-        self::assertStringContainsString('tx_cal_domain_model_location: 1 URL segments', $output->fetch());
+        self::assertSame([1 => 'sports-club'], $this->values('tx_cal_domain_model_calendar', 'slug'));
+        $messages = $output->fetch();
+        self::assertStringContainsString('tx_cal_domain_model_location: 1 URL segments', $messages);
+        self::assertStringContainsString('tx_cal_domain_model_calendar: 1 URL segments', $messages);
         self::assertFalse($wizard->updateNecessary());
     }
 

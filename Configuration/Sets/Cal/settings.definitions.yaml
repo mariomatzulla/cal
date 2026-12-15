@@ -67,6 +67,13 @@ settings:
     type: bool
     default: true
 
+  plugin.tx_cal.settings.view.ics.showSubscribeLinks:
+    label: 'Show calendar subscription links'
+    description: 'Links below the list view to subscribe the calendars of the plugin (webcal), if the view "ics" is allowed.'
+    category: cal.ics
+    type: bool
+    default: true
+
   plugin.tx_cal.settings.view.ics.typeNum:
     label: 'Page type of the iCalendar export'
     category: cal.ics

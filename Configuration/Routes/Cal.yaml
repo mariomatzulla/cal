@@ -18,10 +18,11 @@
 #   organizer    /organizer/club                    /veranstalter/verein
 #   list         /list                              /liste
 #   ICS file     /ics/cleaning-day                  (/ics/cleaning-day.ics with CalPageType.yaml)
+#   subscription /calendar/club                     /kalender/verein  (/kalender/verein.ics with CalPageType.yaml)
 #
 # The words are translated by the locale of the site language (aspects "label_*"), own words can be
-# set by overriding the aspects in the site configuration. Events, locations and organizers are
-# addressed by their field "URL segment" (slug); records without slug get the plain uid parameter.
+# set by overriding the aspects in the site configuration. Events, locations, organizers and
+# calendars are addressed by their field "URL segment" (slug); records without slug get the plain uid parameter.
 # Other record types than the default ones (e.g. locations of other extensions) keep their type as
 # last path segment.
 routeEnhancers:
@@ -49,6 +50,9 @@ routeEnhancers:
         _controller: 'Content::ics'
         _arguments:
           event: uid
+      # iCalendar subscription of a calendar
+      - routePath: '/{label_feed}/{calendar}'
+        _controller: 'Content::feed'
       - routePath: '/{label_list}'
         _controller: 'Content::list'
       - routePath: '/{label_location}/{location}/{location_type}'
@@ -99,6 +103,10 @@ routeEnhancers:
         type: PersistedAliasMapper
         tableName: tx_cal_domain_model_organizer
         routeFieldName: slug
+      calendar:
+        type: PersistedAliasMapper
+        tableName: tx_cal_domain_model_calendar
+        routeFieldName: slug
       label_week:
         type: LocaleModifier
         default: week
@@ -118,6 +126,11 @@ routeEnhancers:
         type: LocaleModifier
         default: ics
         localeMap: []
+      label_feed:
+        type: LocaleModifier
+        default: calendar
+        localeMap:
+          - { locale: 'de_.*', value: kalender }
       label_location:
         type: LocaleModifier
         default: location

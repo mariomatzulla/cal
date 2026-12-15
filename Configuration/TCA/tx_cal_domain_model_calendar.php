@@ -49,6 +49,25 @@ return [
                 'required' => true,
             ],
         ],
+        // URL segment of the calendar subscription (/calendar/<slug>.ics, Configuration/Routes/Cal.yaml)
+        'slug' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:cal/Resources/Private/Language/locallang_db.xlf:tx_cal.slug',
+            'description' => 'LLL:EXT:cal/Resources/Private/Language/locallang_db.xlf:tx_cal.slug.description',
+            'config' => [
+                'type' => 'slug',
+                'generatorOptions' => [
+                    'fields' => ['title'],
+                    'replacements' => [
+                        '/' => '-',
+                    ],
+                ],
+                'fallbackCharacter' => '-',
+                // unique in the table: the route enhancer resolves the slug in the whole table
+                'eval' => 'unique',
+                'default' => '',
+            ],
+        ],
         'owner' => [
             'exclude' => 1,
             'label' => 'LLL:EXT:cal/Resources/Private/Language/locallang_db.xlf:tx_cal_calendar.owner',
@@ -240,13 +259,13 @@ return [
     ],
     'types' => [
         '0' => [
-            'showitem' => 'type,title, --palette--;;1,timezone,owner,headerstyle,bodystyle',
+            'showitem' => 'type,title,slug, --palette--;;1,timezone,owner,headerstyle,bodystyle',
         ],
         '1' => [
-            'showitem' => 'type,title, --palette--;;1,timezone,owner,headerstyle,bodystyle,ext_url,refresh,schedulerId',
+            'showitem' => 'type,title,slug, --palette--;;1,timezone,owner,headerstyle,bodystyle,ext_url,refresh,schedulerId',
         ],
         '2' => [
-            'showitem' => 'type,title, --palette--;;1,timezone,owner,headerstyle,bodystyle,ics_file,refresh,schedulerId',
+            'showitem' => 'type,title,slug, --palette--;;1,timezone,owner,headerstyle,bodystyle,ics_file,refresh,schedulerId',
         ],
     ],
     'palettes' => [

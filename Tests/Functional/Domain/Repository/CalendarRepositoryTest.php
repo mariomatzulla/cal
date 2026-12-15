@@ -53,6 +53,20 @@ final class CalendarRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function findForFeedsAppliesTheCalendarFilterOfThePlugin(): void
+    {
+        $titles = static fn(array $rows): array => array_column($rows, 'title');
+        // selected calendars, ordered by title
+        self::assertSame(['Club', 'Private'], $titles($this->subject->findForFeeds([3, 1, 4])));
+        // all calendars of the storage folders without the excluded ones
+        self::assertSame(['Club'], $titles($this->subject->findForFeeds([], [3], [5])));
+        self::assertSame([], $this->subject->findForFeeds([], [], [9]));
+        // without filter: all calendars, external calendars (Holidays) have no subscription
+        self::assertSame(['Club', 'Private'], $titles($this->subject->findForFeeds([])));
+        self::assertSame([], $this->subject->findForFeeds([2]));
+    }
+
+    #[Test]
     public function findRawByUidIncludesDeletedRecords(): void
     {
         self::assertSame('Deleted', $this->subject->findRawByUid(4)['title']);
