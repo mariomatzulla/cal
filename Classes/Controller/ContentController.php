@@ -727,6 +727,7 @@ class ContentController extends ActionController
             $this->eventRepository->findIcsDataForCalendar($calendarId, $this->getStoragePageIds()),
             ExtensionManagementUtility::getExtensionVersion('cal'),
             $this->getBusyTitle(),
+            PrivateEventService::isAllBusy($this->settings),
         );
         return $this->responseFactory->createResponse()
             ->withHeader('Content-Type', 'text/calendar; charset=utf-8')

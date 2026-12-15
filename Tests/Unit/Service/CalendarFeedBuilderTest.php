@@ -80,6 +80,18 @@ final class CalendarFeedBuilderTest extends UnitTestCase
     }
 
     #[Test]
+    public function buildShowsOnlyTheTimeOfAllEventsWithAllBusy(): void
+    {
+        $data = [self::event("UID:a\r\nDTSTART;TZID=Europe/Berlin:20261220T200000\r\nSUMMARY:Daniel\r\nLOCATION:Hut\r\n")];
+        $feed = Reader::read((new CalendarFeedBuilder())->build([], $data, '4.0.0', 'belegt', true));
+        self::assertInstanceOf(VCalendar::class, $feed);
+        $events = $feed->select('VEVENT');
+        self::assertSame('belegt', (string)$events[0]->SUMMARY);
+        self::assertNull($events[0]->LOCATION);
+        self::assertSame('20261220T200000', (string)$events[0]->DTSTART);
+    }
+
+    #[Test]
     public function buildSkipsInvalidData(): void
     {
         $feed = self::build(['title' => ' '], ['', 'no iCalendar data', "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Club\r\nEND:VCARD\r\n", "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:t\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"]);

@@ -33,6 +33,7 @@ use TYPO3\CMS\Frontend\Cache\CacheInstruction;
  * - the owners of the calendar (logged in frontend user or one of its groups, or the user has the calendar
  *   for CalDAV) see the complete event,
  *   marked as private. These pages are not cached, so other visitors never get the private data.
+ * With view.privateEvents.allBusy = 1 (e.g. occupancy calendar of a hut) every event is handled like a private one.
  * Runs after the category filter, which needs the categories of the events.
  */
 #[AsEventListener(identifier: 'cal/private-event-service', after: 'cal/category-service')]
@@ -51,9 +52,10 @@ class PrivateEventService
         $title = null;
         $ownCalendars = null;
         $shownToOwner = false;
+        $allBusy = self::isAllBusy($event->getSettings());
         $events = [];
         foreach ($event->getEvents() as $calendarEvent) {
-            if (($calendarEvent instanceof Event || $calendarEvent instanceof EventRecModel) && $calendarEvent->isPrivate() && !$calendarEvent->isBusy()) {
+            if (($calendarEvent instanceof Event || $calendarEvent instanceof EventRecModel) && ($allBusy || $calendarEvent->isPrivate()) && !$calendarEvent->isBusy()) {
                 $parent = $calendarEvent instanceof EventRecModel ? $calendarEvent->getParentEvent() : $calendarEvent;
                 $ownCalendars ??= $this->getOwnCalendarIds();
                 if (in_array((int)$parent->getCalendarObject()?->getUid(), $ownCalendars, true)) {
@@ -74,6 +76,16 @@ class PrivateEventService
         if ($shownToOwner) {
             $this->disablePageCache();
         }
+    }
+
+    /**
+     * All events of the plugin are shown as "busy" (view.privateEvents.allBusy)
+     *
+     * @param array<string, mixed> $settings of the plugin
+     */
+    public static function isAllBusy(array $settings): bool
+    {
+        return (int)($settings['view']['privateEvents']['allBusy'] ?? 0) === 1;
     }
 
     /**

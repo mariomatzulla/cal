@@ -101,6 +101,25 @@ final class PrivateEventServiceTest extends UnitTestCase
     }
 
     #[Test]
+    public function allEventsAreBusyWithTheSettingAllBusy(): void
+    {
+        $public = self::calendarEvent('Daniel', 'PUBLIC', 1);
+        $occurrence = new EventRecModel(self::calendarEvent('Camping', '', 1), 20261209140000, 20261209153000);
+        $filter = new FilterEventsEvent([$public, $occurrence], ['view' => ['privateEvents' => ['allBusy' => '1', 'busyTitle' => 'belegt']]]);
+        $this->subject()($filter);
+        $events = $filter->getEvents();
+        self::assertInstanceOf(EventBusyModel::class, $events[0]);
+        self::assertSame('belegt', $events[0]->getTitle());
+        self::assertSame($public, $events[0]->getParentEvent());
+        self::assertInstanceOf(EventBusyModel::class, $events[1]);
+        self::assertSame('belegt', $events[1]->getTitle());
+
+        self::assertTrue(PrivateEventService::isAllBusy(['view' => ['privateEvents' => ['allBusy' => 1]]]));
+        self::assertFalse(PrivateEventService::isAllBusy(['view' => ['privateEvents' => ['allBusy' => '0']]]));
+        self::assertFalse(PrivateEventService::isAllBusy([]));
+    }
+
+    #[Test]
     public function theOwnersOfTheCalendarSeeTheCompleteEvent(): void
     {
         $cacheInstruction = new CacheInstruction();

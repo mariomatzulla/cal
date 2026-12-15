@@ -255,6 +255,15 @@ final class ContentControllerTest extends FunctionalTestCase
         self::assertStringContainsString('Could not find the calendar', $this->render(['action' => 'feed'], ['type' => '150']));
         $this->setFlexForm(['allowedViews' => 'list,ics', 'myTS' => 'view.privateEvents.busyTitle = Occupied']);
         self::assertStringContainsString('SUMMARY:Occupied', $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']));
+        // all events as busy (occupancy calendar)
+        $this->setFlexForm(['allowedViews' => 'list,ics', 'myTS' => "view.privateEvents.busyTitle = Occupied\nview.privateEvents.allBusy = 1"]);
+        $feed = $this->render(['action' => 'feed', 'calendar' => 1], ['type' => '150']);
+        self::assertStringNotContainsString('Concert', $feed);
+        self::assertSame(2, substr_count($feed, 'SUMMARY:Occupied'));
+        $list = $this->render();
+        self::assertStringNotContainsString('Concert', $list);
+        self::assertStringNotContainsString('Festival', $list);
+        self::assertStringContainsString('Occupied', $list);
 
         // only the calendars of the plugin
         $this->setFlexForm(['allowedViews' => 'list,ics', 'calendarMode' => '2', 'calendarSelection' => '1']);

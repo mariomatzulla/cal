@@ -259,6 +259,19 @@ Private events
     :guilabel:`Owner` of the calendar and frontend users with the calendar in
     their field :guilabel:`Calendars` (CalDAV). These pages are not cached.
 
+`view.privateEvents.allBusy`
+    `1`: every event of the plugin is shown like a private one, e.g. the
+    occupancy calendar of a hut that shows "busy" instead of the names of the
+    tenants. Set it in the field :guilabel:`TypoScript` of the plugin:
+
+    ..  code-block:: typoscript
+
+        view.privateEvents.allBusy = 1
+        view.privateEvents.busyTitle = belegt
+
+    The calendar subscription of the plugin contains only the times as well.
+    Default `0`.
+
 ..  _typoscript-ics:
 
 iCalendar download and subscription

@@ -23,7 +23,8 @@ use Sabre\VObject\Reader;
  * iCalendar subscription of a calendar: one VCALENDAR with all events of the calendar.
  * The events are taken from their stored iCalendar data (field caldav_data, see IcsGenerator),
  * so the feed contains the same data as the ICS download and CalDAV, recurrences and their exceptions included.
- * Private and confidential events (CLASS) only keep their time, their title is the "busy" text.
+ * Private and confidential events (CLASS) only keep their time, their title is the "busy" text;
+ * with $allBusy all events.
  */
 class CalendarFeedBuilder
 {
@@ -41,8 +42,9 @@ class CalendarFeedBuilder
      * @param array<string, mixed> $calendar record of the calendar (title, timezone)
      * @param iterable<string> $icsData stored iCalendar data of the events
      * @param string $busyTitle title of private and confidential events
+     * @param bool $allBusy all events only with their time (view.privateEvents.allBusy)
      */
-    public function build(array $calendar, iterable $icsData, string $version, string $busyTitle): string
+    public function build(array $calendar, iterable $icsData, string $version, string $busyTitle, bool $allBusy = false): string
     {
         $vcalendar = new VCalendar(['PRODID' => sprintf(IcsBuilder::PRODID, $version)]);
         $vcalendar->add('METHOD', 'PUBLISH');
@@ -64,7 +66,7 @@ class CalendarFeedBuilder
                 if ($component->name === 'VTIMEZONE') {
                     $timezones[(string)$component->TZID] ??= $component;
                 } elseif ($component->name === 'VEVENT') {
-                    $events[] = self::isPrivate($component) ? self::busy($component, $busyTitle) : $component;
+                    $events[] = $allBusy || self::isPrivate($component) ? self::busy($component, $busyTitle) : $component;
                 }
             }
         }

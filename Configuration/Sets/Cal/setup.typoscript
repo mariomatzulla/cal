@@ -178,6 +178,9 @@ plugin.tx_cal.settings {
 		# the title (empty: label "Busy" of the language file), the owners of the calendar see the complete event
 		privateEvents {
 			busyTitle = {$plugin.tx_cal.settings.view.privateEvents.busyTitle}
+			# 1: all events are shown like private events, only with their time and busyTitle (e.g. the occupancy
+			# of a hut, set in the field "TypoScript" of the plugin); the owners of the calendar see the complete events
+			allBusy = 0
 		}
 
 		ics {

@@ -132,6 +132,9 @@ Features
     the plugin (partial `List/Feeds`, CSS class `cal-feeds`, setting
     `view.ics.showSubscribeLinks`), see :ref:`typoscript-ics`. Private events
     only contain their time, external calendars have no subscription.
+*   Occupancy calendars: with `view.privateEvents.allBusy = 1` a plugin shows
+    all events like private ones, only with their time and
+    `view.privateEvents.busyTitle` (`PrivateEventService::isAllBusy()`).
 *   Unit and functional tests with 100 % code coverage, scripts
     `composer test:unit`, `test:functional`, `test:coverage`, and a release
     script for the TER (with or without the bundled Sabre libraries), see
