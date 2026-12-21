@@ -1,0 +1,71 @@
+# Publishes a release when a version tag (v4.0.0 or 4.0.0) is pushed:
+#   - cal_<version>.zip to the TYPO3 Extension Repository (TER) with tailor
+#   - cal_<version>.zip and cal_<version>-bundled.zip (classic mode) as GitHub release
+# The message of an annotated tag is the upload comment of the TER.
+# Needs the repository secret TYPO3_API_TOKEN (token of extensions.typo3.org for the extension cal).
+name: Publish
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', '[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish to TER and GitHub
+    runs-on: ubuntu-latest
+    env:
+      TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
+      TYPO3_EXTENSION_KEY: cal
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, mbstring, json, zip, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Version and comment
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          EMCONF="$(php -r '$_EXTKEY = "cal"; include "ext_emconf.php"; echo $EM_CONF["cal"]["version"];')"
+          if [ "$VERSION" != "$EMCONF" ]; then
+            echo "::error::Tag $TAG does not match version $EMCONF of ext_emconf.php"
+            exit 1
+          fi
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          COMMENT="$(git tag -l --format='%(contents)' "$TAG" | sed '/^-----BEGIN PGP/,$d')"
+          if [ -z "$COMMENT" ] || [ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]; then
+            COMMENT="Release $VERSION, see https://docs.typo3.org/p/mariomatzulla/cal/main/en-us/Changelog/Index.html"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_ENV"
+          {
+            echo 'comment<<EOF_COMMENT'
+            echo "$COMMENT"
+            echo 'EOF_COMMENT'
+          } >> "$GITHUB_ENV"
+
+      - name: Build packages
+        run: |
+          Build/Scripts/release.sh
+          Build/Scripts/release.sh --bundle
+          ls -l .Build/release
+
+      - name: Publish to TER
+        run: |
+          composer global require --no-progress --no-interaction typo3/tailor
+          php ~/.composer/vendor/bin/tailor ter:publish --comment "$comment" --artefact ".Build/release/cal_${version}.zip" "$version"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            ".Build/release/cal_${version}.zip" \
+            ".Build/release/cal_${version}-bundled.zip" \
+            --title "$version" --notes "$comment" --verify-tag
