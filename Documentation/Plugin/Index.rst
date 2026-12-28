@@ -58,9 +58,16 @@ Filters
     The calendars of the selection mode.
 
 :guilabel:`Category selection mode`
-    Show all categories, only events with all selected categories (exact
-    match), only events with one of the selected categories (any), or all
-    except the selected categories.
+    Which events the category selection shows:
+
+    *   All events: the selection is ignored.
+    *   Events with at least one of the selected categories: the usual choice,
+        e.g. the calendar of a village shows its events, also those with
+        further categories.
+    *   Events with all selected categories: further categories are allowed.
+    *   Only events with exactly the selected categories: events with further
+        categories are left out.
+    *   Events without the selected categories.
 
 :guilabel:`Category selection`
     The categories of the selection mode.

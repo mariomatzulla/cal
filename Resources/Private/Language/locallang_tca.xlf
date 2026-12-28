@@ -77,20 +77,19 @@
 				<source>Category selection mode</source>
 			</trans-unit>
 			<trans-unit id="cal.pi_flexform.categoryMode.showAll" resname="cal.pi_flexform.categoryMode.showAll" xml:space="preserve">
-				<source>Show all categories (don't care about selection
-				below)</source>
+				<source>All events (ignore the category selection)</source>
 			</trans-unit>
 			<trans-unit id="cal.pi_flexform.categoryMode.showSelected" resname="cal.pi_flexform.categoryMode.showSelected" >
-				<source>Show only selected categories (exact match)</source>
+				<source>Only events with exactly the selected categories</source>
 			</trans-unit>
 			<trans-unit id="cal.pi_flexform.categoryMode.excludeSelected" resname="cal.pi_flexform.categoryMode.excludeSelected" >
-				<source>Don't show selected categories</source>
+				<source>Events without the selected categories</source>
 			</trans-unit>
 			<trans-unit id="cal.pi_flexform.categoryMode.showSelectedOr" resname="cal.pi_flexform.categoryMode.showSelectedOr" >
-				<source>Show only selected categories (any)</source>
+				<source>Events with at least one of the selected categories</source>
 			</trans-unit>
 			<trans-unit id="cal.pi_flexform.categoryMode.showMinSelected" resname="cal.pi_flexform.categoryMode.showMinSelected" >
-				<source>Show selected categories (minimum match)</source>
+				<source>Events with all selected categories (further categories allowed)</source>
 			</trans-unit>
 			<trans-unit id="cal.pi_flexform.sheetDayView" resname="cal.pi_flexform.sheetDayView" >
 				<source>Day and Week View</source>

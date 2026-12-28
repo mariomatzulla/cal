@@ -19,6 +19,30 @@
 				<source>Only the first image</source>
 				<target>Nur das erste Bild</target>
 			</trans-unit>
+			<trans-unit id="cal.pi_flexform.categoryMode" resname="cal.pi_flexform.categoryMode" approved="yes">
+				<source>Category selection mode</source>
+				<target>Auswahl der Kategorien</target>
+			</trans-unit>
+			<trans-unit id="cal.pi_flexform.categoryMode.showAll" resname="cal.pi_flexform.categoryMode.showAll" approved="yes">
+				<source>All events (ignore the category selection)</source>
+				<target>Alle Termine (Kategorie-Auswahl ignorieren)</target>
+			</trans-unit>
+			<trans-unit id="cal.pi_flexform.categoryMode.showSelectedOr" resname="cal.pi_flexform.categoryMode.showSelectedOr" approved="yes">
+				<source>Events with at least one of the selected categories</source>
+				<target>Termine mit mindestens einer der ausgewählten Kategorien</target>
+			</trans-unit>
+			<trans-unit id="cal.pi_flexform.categoryMode.showMinSelected" resname="cal.pi_flexform.categoryMode.showMinSelected" approved="yes">
+				<source>Events with all selected categories (further categories allowed)</source>
+				<target>Termine mit allen ausgewählten Kategorien (weitere erlaubt)</target>
+			</trans-unit>
+			<trans-unit id="cal.pi_flexform.categoryMode.showSelected" resname="cal.pi_flexform.categoryMode.showSelected" approved="yes">
+				<source>Only events with exactly the selected categories</source>
+				<target>Nur Termine mit genau den ausgewählten Kategorien</target>
+			</trans-unit>
+			<trans-unit id="cal.pi_flexform.categoryMode.excludeSelected" resname="cal.pi_flexform.categoryMode.excludeSelected" approved="yes">
+				<source>Events without the selected categories</source>
+				<target>Termine ohne die ausgewählten Kategorien</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -143,6 +143,13 @@ Features
 Bugfixes
 ========
 
+*   Category selection mode "Events with all selected categories (further
+    categories allowed)" (value 4) works again and is selectable in the
+    plugin. The labels of the modes say clearly which events are shown; "Only
+    events with exactly the selected categories" (value 1, formerly "Show only
+    selected categories (exact match)") leaves out events with further
+    categories.
+
 *   Dates of events are formatted correctly with PHP formats such as `Y-m-d`
     (`datetime` attributes of the list and event view, grouping of the events
     by day in the year view).

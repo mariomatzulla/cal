@@ -54,7 +54,7 @@ final class CategoryServiceTest extends UnitTestCase
         return [
             'all' => [['categoryMode' => '0', 'categoryIds' => ['1']], ['none', '1', '2', '1+2', '1+3', 'null']],
             'no mode' => [[], ['none', '1', '2', '1+2', '1+3', 'null']],
-            'unknown mode' => [['categoryMode' => 4, 'categoryIds' => ['1']], ['none', '1', '2', '1+2', '1+3', 'null']],
+            'unknown mode' => [['categoryMode' => 5, 'categoryIds' => ['1']], ['none', '1', '2', '1+2', '1+3', 'null']],
             'exact' => [['categoryMode' => 1, 'categoryIds' => ['2', '1', '1', '']], ['1+2']],
             'exact, one category' => [['categoryMode' => 1, 'categoryIds' => [1]], ['1']],
             'exact without selection' => [['categoryMode' => 1], []],
@@ -62,6 +62,9 @@ final class CategoryServiceTest extends UnitTestCase
             'exclude without selection' => [['categoryMode' => 2, 'categoryIds' => []], ['none', '1', '2', '1+2', '1+3', 'null']],
             'any' => [['categoryMode' => 3, 'categoryIds' => [3, 2]], ['2', '1+2', '1+3']],
             'any without selection' => [['categoryMode' => 3], []],
+            'all selected' => [['categoryMode' => 4, 'categoryIds' => [1]], ['1', '1+2', '1+3']],
+            'all selected, two categories' => [['categoryMode' => 4, 'categoryIds' => ['2', '1', '1', '']], ['1+2']],
+            'all selected without selection' => [['categoryMode' => 4], []],
         ];
     }
 
